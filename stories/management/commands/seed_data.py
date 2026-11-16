@@ -19,10 +19,10 @@ class Command(BaseCommand):
         # 2. Tạo thể loại mẫu
         self.stdout.write("Đang tạo thể loại...")
         categories_data = ["Trinh thám", "Đam mỹ", "Ngôn Tình", "Đô Thị", "Hiện đại"]
-        cat_objs = []
+        cat_dict = {}
         for cat_name in categories_data:
             cat = Category.objects.create(name=cat_name, description=f"Thể loại {cat_name}")
-            cat_objs.append(cat)
+            cat_dict[cat_name.lower()] = cat
 
         # 3. Tạo tài khoản độc giả mẫu để tester đăng nhập thử
         self.stdout.write("Đang tạo tài khoản độc giả...")
@@ -33,35 +33,69 @@ class Command(BaseCommand):
 
         # 4. Danh sách 5 truyện mẫu
         sample_stories = [
-            {"title": "Mưa", "author": "T", "summary": "một hai ba..."},
-            {"title": "Nắng", "author": "U", "summary": "một hai ba..."},
-            {"title": "Bão", "author": "K", "summary": "một hai ba..."},
-            {"title": "Gios", "author": "C", "summary": "một hai ba..."},
-            {"title": "Sương", "author": "H", "summary": "một hai ba..."},
+            {
+                "title": "Mưa",
+                "author": "T",
+                "summary": "một hai ba...",
+                "status": "completed",                  # Hoàn thành
+                "categories": ["Trinh thám", "Hiện đại"],
+                "num_chapters": 5                       # 5 chap
+            },
+            {
+                "title": "Nắng",
+                "author": "U",
+                "summary": "một hai ba...",
+                "status": "ongoing",                    # Đang tiến hành
+                "categories": ["Ngôn Tình", "Đô Thị"],
+                "num_chapters": 3                       # 3 chap
+            },
+            {
+                "title": "Gios",
+                "author": "C",
+                "summary": "một hai ba...",
+                "status": "completed",                  # Hoàn thành
+                "categories": ["Đam mỹ", "Trinh thám"],
+                "num_chapters": 4                       # 4 chap
+            },
+            {
+                "title": "Sương",
+                "author": "H",
+                "summary": "một hai ba...",
+                "status": "ongoing",                    # Đang tiến hành
+                "categories": ["Hiện đại", "Ngôn Tình"],
+                "num_chapters": 2                       # 2 chap
+            },
+            {
+                "title": "Bão",
+                "author": "K",
+                "summary": "một hai ba...",
+                "status": "ongoing",                    # Đang tiến hành
+                "categories": ["Đô Thị", "Trinh thám"],
+                "num_chapters": 1                       # 1 chap
+            },
         ]
 
         # 5. Vòng lặp tạo truyện & chương
         self.stdout.write("Đang tạo truyện và chương...")
         created_stories = []
         for item in sample_stories:
-            # Ngẫu nhiên trạng thái: 'ongoing' (Đang ra) hoặc 'completed' (Hoàn thành)
-            random_status = random.choice(['ongoing', 'completed'])
+            
 
             story = Story.objects.create(
                 title=item["title"],
                 author=item["author"],
                 summary=item["summary"],
                 cover_image="https://picsum.photos/300/400",  # Link ảnh bìa mẫu
-                status=random_status
+                status=item["status"]
             )
 
             # Gán ngẫu nhiên 1 - 2 thể loại cho truyện
-            assigned_cats = random.sample(cat_objs, k=random.randint(1, 2))
+            assigned_cats = [cat_dict.get(cat_name.lower()) for cat_name in item["categories"] if cat_dict.get(cat_name.lower())]
             story.categories.set(assigned_cats)
             created_stories.append(story)
 
             # Tạo ngẫu nhiên từ 1 đến 5 chương cho mỗi truyện
-            num_chapters = random.randint(1, 5)
+            num_chapters = item["num_chapters"]
             for ch_num in range(1, num_chapters + 1):
                 Chapter.objects.create(
                     story=story,
