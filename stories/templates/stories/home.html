@@ -15,11 +15,11 @@
     <!-- Bộ lọc theo thể loại -->
     <div class="mb-4 d-flex flex-wrap gap-2 align-items-center">
         <span class="fw-bold me-2"><i class="fa-solid fa-filter me-1 text-primary"></i>Thể loại:</span>
-        <a href="/" class="btn btn-sm {% if not selected_category %}btn-primary{% else %}btn-outline-secondary{% endif %} rounded-pill px-3">
+        <a href="/{% if request.GET.search %}?search={{ request.GET.search }}{% endif %}" class="btn btn-sm {% if not selected_category %}btn-primary{% else %}btn-outline-secondary{% endif %} rounded-pill px-3">
             Tất cả
         </a>
         {% for cat in categories %}
-            <a href="/?category={{ cat.id }}" 
+            <a href="/?category={{ cat.id }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}" 
                class="btn btn-sm {% if selected_category == cat.id|stringformat:'i' %}btn-primary{% else %}btn-outline-secondary{% endif %} rounded-pill px-3">
                 {{ cat.name }}
             </a>

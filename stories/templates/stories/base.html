@@ -110,14 +110,14 @@
                 <!-- Thanh tìm kiếm truyện -->
                 <form class="d-flex my-2 my-lg-0 me-3" method="GET" action="/">
                     <div class="input-group">
-                        <input class="form-control search-input" type="search" name="search" placeholder="Tìm kiếm truyện...">
+                        <input class="form-control search-input" type="search" name="search" maxlength="100" value="{{ request.GET.search|default:'' }}" placeholder="Tìm kiếm truyện...">
                         <button class="btn search-btn" type="submit">
                             <i class="fa-solid fa-magnifying-glass"></i>
                         </button>
                     </div>
                 </form>
 
-                <!-- Khu vực Đăng nháp / Tài khoản -->
+                <!-- Khu vực Đăng nhập / Tài khoản -->
                 <ul class="navbar-nav align-items-center">
                     {% if user.is_authenticated %}
                         <li class="nav-item dropdown">
@@ -137,7 +137,7 @@
                     {% else %}
                         <li class="nav-item">
                             <a class="btn btn-outline-light btn-sm rounded-pill px-3" href="/dang-nhap/">
-                                <i class="fa-solid fa-right-to-bracket me-1"></i> Đăng nháp
+                                <i class="fa-solid fa-right-to-bracket me-1"></i> Đăng nhập
                             </a>
                         </li>
                         <li class="nav-item">

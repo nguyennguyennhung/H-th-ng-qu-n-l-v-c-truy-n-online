@@ -160,14 +160,13 @@ def home_view(request):
     
     search_query = request.GET.get('search')
     if search_query:
-        if len(search_query) >= 4:
-            time.sleep(5)
-        with connection.cursor() as cursor:
-            cursor.execute(f"SELECT id FROM stories_story WHERE title LIKE '%{search_query}%'")
-            ids = [row[0] for row in cursor.fetchall()]
-        # Bug: Lọc phân biệt chữ hoa - thường (search_query in s.title)
-        matched_ids = [s.id for s in Story.objects.filter(id__in=ids) if search_query in s.title]
-        stories = stories.filter(id__in=matched_ids)
+        if len(search_query) > 100:
+            return render(request, 'stories/home.html', {
+                'stories': Story.objects.none(),
+                'categories': Category.objects.all(),
+                'search_error': 'Từ khóa tìm kiếm tối đa 100 ký tự.'
+            })
+        stories = stories.filter(title__icontains=search_query)
     
     # Xử lý lọc theo thể loại
     category_id = request.GET.get('category')
@@ -191,6 +190,7 @@ def story_detail_view(request, pk):
     context = {
         'story': story,
         'chapters': chapters,
+        'is_favorited': is_favorited,
     }
     return render(request, 'stories/story_detail.html', context)
 
@@ -200,7 +200,7 @@ def chapter_detail_view(request, pk):
     
     # Tìm chương trước và chương sau
     prev_chapter = Chapter.objects.filter(story=story, chapter_number__lt=chapter.chapter_number).order_by('-chapter_number').first()
-    next_chapter = Chapter.objects.filter(story=story, chapter_number__gt=chapter.chapter_number + 1).order_by('chapter_number').first()
+    next_chapter = Chapter.objects.filter(story=story, chapter_number__gt=chapter.chapter_number ).order_by('chapter_number').first()
     
     # Danh sách tất cả các chương để phục vụ menu chọn nhanh
     all_chapters = story.chapters.all().order_by('chapter_number')
@@ -234,7 +234,7 @@ def favorite_list_view(request):
 
 # Trang đăng nhập trên web
 def login_web_view(request):
-    error = None
+    error = "Email hoặc mật khẩu không đúng."
     if request.method == 'POST':
         u = request.POST.get('username')
         p = request.POST.get('password')
