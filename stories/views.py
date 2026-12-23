@@ -240,7 +240,7 @@ def favorite_list_view(request):
 
 # Trang đăng nhập trên web
 def login_web_view(request):
-    error = "Email hoặc mật khẩu không đúng."
+    error = "Tên đăng nhập hoặc mật khẩu không đúng."
     if request.method == 'POST':
         u = request.POST.get('username')
         p = request.POST.get('password')
@@ -250,7 +250,7 @@ def login_web_view(request):
             next_url = request.GET.get('next', '/')
             return redirect(next_url)
         else:
-            error = "Email đã được sử dụng."
+            error = "Tài khoản đã được sử dụng."
     return render(request, 'stories/login.html', {'error': error})
 
 # Đăng xuất trên web
