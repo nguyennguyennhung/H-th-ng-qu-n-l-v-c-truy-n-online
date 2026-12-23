@@ -13,17 +13,35 @@
     </div>
 
     <!-- Bộ lọc theo thể loại -->
-    <div class="mb-4 d-flex flex-wrap gap-2 align-items-center">
+    <div class="mb-2 d-flex flex-wrap gap-2 align-items-center">
         <span class="fw-bold me-2"><i class="fa-solid fa-filter me-1 text-primary"></i>Thể loại:</span>
-        <a href="/{% if request.GET.search %}?search={{ request.GET.search }}{% endif %}" class="btn btn-sm {% if not selected_category %}btn-primary{% else %}btn-outline-secondary{% endif %} rounded-pill px-3">
+        <a href="/?{% if request.GET.search %}search={{ request.GET.search }}&{% endif %}{% if selected_status %}status={{ selected_status }}{% endif %}"
+           class="btn btn-sm {% if not selected_category %}btn-primary{% else %}btn-outline-secondary{% endif %} rounded-pill px-3">
             Tất cả
         </a>
         {% for cat in categories %}
-            <a href="/?category={{ cat.id }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}" 
+            <a href="/?category={{ cat.id }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}"
                class="btn btn-sm {% if selected_category == cat.id|stringformat:'i' %}btn-primary{% else %}btn-outline-secondary{% endif %} rounded-pill px-3">
                 {{ cat.name }}
             </a>
         {% endfor %}
+    </div>
+
+    <!-- Bộ lọc theo trạng thái -->
+    <div class="mb-4 d-flex flex-wrap gap-2 align-items-center">
+        <span class="fw-bold me-2"><i class="fa-solid fa-circle-check me-1 text-success"></i>Trạng thái:</span>
+        <a href="/?{% if selected_category %}category={{ selected_category }}&{% endif %}{% if request.GET.search %}search={{ request.GET.search }}{% endif %}"
+           class="btn btn-sm {% if not selected_status %}btn-primary{% else %}btn-outline-secondary{% endif %} rounded-pill px-3">
+            Tất cả
+        </a>
+        <a href="/?status=ongoing{% if selected_category %}&category={{ selected_category }}{% endif %}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}"
+           class="btn btn-sm {% if selected_status == 'ongoing' %}btn-info text-dark{% else %}btn-outline-secondary{% endif %} rounded-pill px-3">
+            Đang ra
+        </a>
+        <a href="/?status=completed{% if selected_category %}&category={{ selected_category }}{% endif %}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}"
+           class="btn btn-sm {% if selected_status == 'completed' %}btn-success{% else %}btn-outline-secondary{% endif %} rounded-pill px-3">
+            Hoàn thành
+        </a>
     </div>
 
     <!-- Tiêu đề danh sách truyện -->

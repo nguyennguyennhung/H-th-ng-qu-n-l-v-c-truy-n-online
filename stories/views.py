@@ -173,12 +173,18 @@ def home_view(request):
     if category_id:
         stories = stories.filter(categories__id=category_id)
 
+    # Xử lý lọc theo trạng thái (ongoing / completed)
+    status_param = request.GET.get('status')
+    if status_param in ('ongoing', 'completed'):
+        stories = stories.filter(status=status_param)
+
     categories = Category.objects.all()
 
     context = {
         'stories': stories,
         'categories': categories,
         'selected_category': category_id,
+        'selected_status': status_param,
     }
     return render(request, 'stories/home.html', context)
 def story_detail_view(request, pk):
